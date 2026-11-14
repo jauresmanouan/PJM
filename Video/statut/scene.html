@@ -1,0 +1,249 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:Chiffres;src:local('Montserrat Black'),local('Montserrat-Black');font-weight:100 900;unicode-range:U+30-39}
+html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c"></canvas>
+<svg id="m" width="0" height="0" style="position:absolute"></svg>
+<script src="../commun.js"></script>
+<script>
+// =================== STATUT (vertical 1080 × 1920) ===================
+// Scènes en « temps voix » v (statut/voix-off.mp3, mots dans statut/mots.json). Le texte reste entre y = 260 et 1660 :
+// en haut et en bas, l'application de statuts affiche sa barre de progression et le champ de réponse.
+const CX = W / 2;
+const T = (g, s, y, size, col, v, a0, o = {}) => letters(g, s, CX, y, { size, color: col, shadow: o.shadow ?? 'rgba(0,0,0,.35)', shadowBlur: 30, ...o }, v, a0, o.st ?? .02, o.d ?? .5);
+const nuit = (g, v) => { radial(g, '#0e4f86', C.nuit2, CX, 900, 1500); warp(g, v * .03, .2, .6); };
+
+// le bouquet : les roses du monde entier convergent ; avec trou = true, il manque la rose du centre
+const BQ = (() => { const r = rng(21), L = []; for (let i = 0; i < 70; i++) { const a = i * 2.39996, rd = Math.sqrt((i + 1.5) / 71) * 400, an = r() * 7; L.unshift({ x: CX + Math.cos(a) * rd, y: Math.sin(a) * rd * .95, x0: CX + Math.cos(an) * 1300, y0: Math.sin(an) * 1500, rot: r() * 7, s: 66 + r() * 30, d: (1 - i / 70) * .7 + r() * .3, im: Math.floor(r() * 6), c: COULEURS[r() < .4 ? 0 : 1 + Math.floor(r() * 3)], centre: rd < 105 }); } return L; })();
+function bouquet(g, cy, v, t0, duree, trou) {
+  for (const b of BQ) {
+    if (trou && b.centre) continue;
+    const k = eOut(p(v, t0 + b.d * duree, t0 + b.d * duree + .8)); if (k <= 0) continue;
+    sprite(g, roseN(b.im, b.c), lerp(b.x0, b.x, k), cy + lerp(b.y0, b.y, k), b.s * lerp(.5, 1, k), b.rot + (1 - k) * 4, cl(k * 3));
+  }
+}
+
+// 1 — Le manque : le bouquet se forme, son cœur reste vide… puis « la vôtre » vient le compléter
+sceneV(0, 7.35, (g, v) => {
+  nuit(g, v);
+  rays(g, CX, 960, v, .035 * p(v, 2, 3.5));
+  bouquet(g, 960, v, -.4, 2.6, true);
+  const vide = p(v, 3.97, 4.5) * (1 - p(v, 6.4, 6.7)); // halo qui pulse là où manque la rose
+  if (vide > 0) { g.save(); g.strokeStyle = `rgba(255,210,120,${.8 * vide})`; g.lineWidth = 5; g.setLineDash([18, 14]); g.lineDashOffset = -v * 40; g.beginPath(); g.arc(CX, 960, 112 + Math.sin(v * 6) * 8, 0, 7); g.stroke(); g.restore(); }
+  const k = eBack(p(v, 6.3, 6.85));
+  if (k > 0) { sprite(g, IMG['ouverte.png'], CX, 960 - (1 - k) * 500, 140 * k, (1 - k) * 2); ring(g, CX, 960, p(v, 6.75, 7.6), C.jaune, 700, 24); }
+  const o1 = 1 - p(v, 3.7, 4);
+  g.save(); g.globalAlpha = o1;
+  T(g, 'Le 8 décembre,', 330, 100, '#fff', v, 0);
+  T(g, 'un immense bouquet', 445, 76, '#fff', v, 1.18);
+  T(g, 'sera offert à Marie…', 540, 76, C.jaune, v, 2.24);
+  g.restore();
+  g.save(); g.globalAlpha = 1 - p(v, 6.2, 6.4);
+  T(g, 'Mais il y manque', 1480, 84, '#fff', v, 3.97);
+  T(g, 'encore une rose.', 1590, 84, '#fff', v, 4.84);
+  g.restore();
+  if (v > 6.4) carte(g, 'La vôtre.', C.jaune, 190, 1520, v - 6.4);
+}, 'cut');
+
+// 2 — La preuve
+sceneV(7.35, 12.1, (g, v) => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  grid(g, v, C.bleu, .09);
+  T(g, 'EN DEUX ÉDITIONS', 560, 50, C.bleu, v, 7.48, { w: 800, ls: 10, shadow: 'transparent' });
+  const k = eOut(p(v, 7.9, 9.7)), land = p(v, 9.7, 10.1);
+  txt(g, fmt(CFG.rosesOffertes * k), CX, 810, { size: 300, color: C.jaune, sc: 1 + Math.sin(land * Math.PI) * .08, a: p(v, 7.8, 8.1), smearY: (1 - k) * 40 });
+  T(g, 'ROSES OFFERTES', 1040, 112, C.bleu, v, 9.7, { shadow: 'transparent' });
+  T(g, 'à Marie', 1170, 96, C.jaune, v, 11.1, { shadow: 'transparent' });
+  ring(g, CX, 810, p(v, 9.7, 10.7), C.jaune, 800, 24);
+  petals(g, v, p(v, 9.7, 10.5) * .7);
+}, 'petales', .9);
+
+// 3 — Neuf pays, des milliers de gestes : les photos des éditions passées défilent vers le haut
+const COLS = (() => { const r = rng(5), L = []; [[.4, 4, 300, 250, 7, .45], [.7, 3, 400, 330, 2, .75], [1, 2, 560, 470, 0, 1]].forEach(([z, n, w, h, blur, a], li) => { for (let c = 0; c < n; c++) for (let j = 0; j < 4; j++) L.push({ z, w, h, blur, a, x: (c + .5) * W / n + (r() - .5) * 80, y0: j * (h + 120) + r() * 200, span: 4 * (h + 120), rot: (r() - .5) * .12, img: (li * 7 + c * 5 + j * 3) % 24 }); }); return L; })();
+function galerieV(g, v) {
+  radial(g, '#0e4f86', C.nuit2, CX, 960, 1500);
+  for (const c of COLS) { const y = ((c.y0 - v * 140 * c.z) % c.span + c.span) % c.span - c.h; const im = IMGS[c.img % IMGS.length]; if (im) card(g, im, c.x, y, c.w, c.h, c.rot, c.blur, c.a); }
+  const gr = g.createLinearGradient(0, 600, 0, 1450); gr.addColorStop(0, 'rgba(2,13,28,0)'); gr.addColorStop(.5, 'rgba(2,13,28,.88)'); gr.addColorStop(1, 'rgba(2,13,28,0)');
+  g.fillStyle = gr; g.fillRect(0, 600, W, 850);
+  petals(g, v, .5, 40);
+}
+sceneV(12.1, 19.6, (g, v) => {
+  galerieV(g, v);
+  const o = 1 - p(v, 15.75, 16);
+  g.save(); g.globalAlpha = o;
+  T(g, CFG.nbPays + ' PAYS,', 780, 170, C.jaune, v, 12.2, { st: .04 });
+  T(g, 'des familles,', 950, 84, '#fff', v, 13.3);
+  T(g, 'des paroisses,', 1050, 84, '#fff', v, 14.15);
+  T(g, 'des amis…', 1150, 84, '#fff', v, 15.05);
+  g.restore();
+  T(g, 'Des milliers', 820, 110, '#fff', v, 16.01);
+  T(g, "de gestes d'amour", 940, 86, C.jaune, v, 16.64);
+  T(g, 'réunis pour', 1060, 80, '#fff', v, 17.54);
+  T(g, 'une seule Mère.', 1170, 96, C.jaune, v, 18.36);
+}, 'whip', .5);
+
+// 4 — Une nouvelle page : le logo se dessine, l'édition de cette année
+sceneV(19.6, 23.45, (g, v) => {
+  radial(g, '#2a9be6', C.bleu, CX, 650, 1300);
+  rays(g, CX, 650, v, .05);
+  bokeh(g, v, 1);
+  petals(g, v, .6);
+  logo(g, CX, 640, 520, (v - 19.6) * 1.2, v - 21.2, '#fff', .6);
+  pill(g, CX, 960, 380, 76, C.jaune, eBack(p(v, 21.1, 21.5)));
+  txt(g, 'ÉDITION ' + CFG.annee, CX, 962, { size: 38, w: 900, ls: 6, color: '#fff', a: p(v, 21.2, 21.5) });
+  T(g, 'Cette année,', 1130, 96, '#fff', v, 19.72);
+  T(g, 'nous voulons écrire', 1245, 76, '#fff', v, 20.55);
+  T(g, 'une nouvelle page', 1345, 76, '#fff', v, 21.18);
+  T(g, 'de cette belle histoire.', 1445, 70, C.jaune, v, 22.06);
+}, 'petales', .9);
+
+// 5 — Le défi
+sceneV(23.45, 29.15, (g, v) => {
+  radial(g, '#1478c4', C.nuit, CX, 800, 1500);
+  petals(g, v, .5);
+  T(g, 'NOTRE OBJECTIF', 400, 54, 'rgba(255,255,255,.9)', v, 23.57, { w: 800, ls: 14 });
+  const c = eOut(p(v, 23.8, 24.78)), land = p(v, 24.78, 25.2);
+  txt(g, fmt(CFG.objectif * c), CX, 660, { size: 330, color: C.jaune, sc: 1 + Math.sin(land * Math.PI) * .1, shadow: 'rgba(243,146,0,.5)', shadowBlur: 60, a: p(v, 23.7, 24), smearY: (1 - c) * 50 });
+  T(g, 'ROSES', 900, 150, '#fff', v, 25.06, { ls: 10, st: .03 });
+  T(g, 'pour Marie !', 1030, 96, C.jaune, v, 25.36);
+  ring(g, CX, 660, p(v, 24.78, 25.8), C.jaune, 900, 30);
+  const bt = v - 24.78;
+  if (bt > 0) { const r = rng(5); for (let i = 0; i < 60; i++) { const an = r() * 7, sp = 300 + r() * 900, x = CX + Math.cos(an) * sp * eOut(cl(bt / 1.2)), y = 660 + Math.sin(an) * sp * eOut(cl(bt / 1.2)) + bt * bt * 300; petal(g, x, y, 10 + r() * 14, an + bt * 4, Math.cos(bt * 6 + i), COUL_PETALES[i % 7], cl(1.6 - bt)); } }
+  T(g, 'Et chaque rose', 1300, 90, '#fff', v, 26.5);
+  T(g, 'compte.', 1410, 120, '#fff', v, 27.24);
+  T(g, 'La vôtre aussi !', 1560, 96, C.jaune, v, 28.01);
+}, 'zoom', .7);
+
+// 6 — Comment participer
+sceneV(29.15, 31.6, (g, v) => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  grid(g, v, C.bleu, .07);
+  T(g, 'Comment', 760, 140, C.bleu, v, 29.24, { shadow: 'transparent' });
+  T(g, 'participer ?', 900, 130, C.bleu, v, 29.38, { shadow: 'transparent' });
+  T(g, "C'est tout simple.", 1100, 96, C.jaune, v, 30.5, { shadow: 'transparent' });
+}, 'zoom', .7);
+
+// 7-9 — Les trois gestes
+const GESTES = [
+  { a: 31.6, b: 35.9, n: '1', tn: 31.68, titre: [["Je m'inscris", 32.34]], lignes: [['sur notre site :', 33.0]], url: [33.78, 34.96], fond: C.bleu, ink: '#fff', sub: 'rgba(255,255,255,.9)' },
+  { a: 35.9, b: 42.5, n: '2', tn: 35.96, titre: [['Je choisis', 36.66], ['mes roses', 37.34]], lignes: [['et je les achète', 38.96], ['près de chez moi.', 39.94]], fond: '#fff', ink: C.bleu, sub: C.bleu, bandeau: 40.95 },
+  { a: 42.5, b: 46.5, n: '3', tn: 42.61, titre: [['Je les dépose', 43.36], ['le 8 décembre', 43.6]], lignes: [['dans ma paroisse.', 45.34]], fond: C.bleu, ink: '#fff', sub: 'rgba(255,255,255,.9)' },
+];
+GESTES.forEach(E => sceneV(E.a, E.b, (g, v) => {
+  g.fillStyle = E.fond; g.fillRect(0, 0, W, H);
+  if (E.fond === C.bleu) { radial(g, 'rgba(42,155,230,.9)', 'rgba(10,113,184,0)', CX, 600, 900); bokeh(g, v, .8); } else grid(g, v, C.bleu, .07);
+  const k = eExpo(p(v, E.tn, E.tn + .5));
+  txt(g, E.n, CX + (1 - k) * 800, 580, { size: 560, color: C.jaune, smear: -(1 - k) * 260, shadow: 'rgba(0,0,0,.18)', shadowBlur: 50 });
+  E.titre.forEach(([l, a], j) => T(g, l, 960 + j * 115, 104, E.ink, v, a, { shadow: 'transparent' }));
+  let y = 960 + (E.titre.length - 1) * 115 + 80;
+  g.fillStyle = C.jaune; const bw = 200 * eExpo(p(v, E.titre[0][1] + .3, E.titre[0][1] + .9)); g.fillRect(CX - bw / 2, y, bw, 10);
+  y += 95;
+  E.lignes.forEach(([l, a], j) => T(g, l, y + j * 85, 66, E.sub, v, a, { w: 700, shadow: 'transparent' }));
+  y += E.lignes.length * 85 + 40;
+  if (E.url) { // l'adresse se tape pendant que la voix la dit
+    const b = eBack(p(v, E.url[0] - .3, E.url[0]));
+    g.save(); g.translate(CX, y); g.scale(b, 1); g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 30; g.beginPath(); g.roundRect(-480, -55, 960, 110, 55); g.fill(); g.restore();
+    const n = Math.floor(p(v, E.url[0], E.url[1]) * CFG.site.length);
+    txt(g, CFG.site.slice(0, n), CX, y + 2, { size: 54, w: 800, color: C.bleu, a: b > .5 ? 1 : 0 });
+  }
+  if (E.bandeau) { // « Aucun argent à envoyer ! »
+    const w = eExpo(p(v, E.bandeau - .1, E.bandeau + .35));
+    g.save(); g.translate(CX, 1560); g.rotate(-.02); g.fillStyle = C.bleu; g.globalAlpha = p(v, E.bandeau - .1, E.bandeau + .1); g.fillRect(-W * .7 * w, -110, W * 1.4 * w, 220);
+    const s = lerp(1.2, 1, eExpo(p(v, E.bandeau, E.bandeau + .35))), a = p(v, E.bandeau + .05, E.bandeau + .3);
+    txt(g, 'Aucun argent', 0, -42, { size: 80, color: '#fff', a, sc: s }); txt(g, 'à envoyer !', 0, 50, { size: 80, color: C.jaune, a, sc: s });
+    g.restore();
+  }
+  petals(g, v, .45);
+}, 'whip', .5));
+
+// 10 — Ensemble : le bouquet du début se reforme, complet cette fois
+sceneV(46.5, 50.4, (g, v) => {
+  nuit(g, v);
+  rays(g, CX, 980, v, .05);
+  bouquet(g, 980, v, 46.6, 2.2, false);
+  ring(g, CX, 980, p(v, 49.1, 50), C.jaune, 900, 26);
+  T(g, 'Voilà comment,', 360, 92, '#fff', v, 46.64);
+  T(g, 'ensemble,', 480, 120, C.jaune, v, 47.26);
+  T(g, 'nous formerons', 1520, 84, '#fff', v, 48.28);
+  T(g, 'ce magnifique bouquet !', 1625, 62, C.jaune, v, 49.12);
+}, 'petales', .9);
+
+// 11 — L'urgence
+sceneV(50.4, 53.9, (g, v) => {
+  radial(g, '#1478c4', C.nuit, CX, 800, 1500);
+  petals(g, v, .5);
+  const k = eExpo(p(v, 50.6, 51));
+  txt(g, '8', CX, 690, { size: 720, color: C.jaune, sc: lerp(3, 1, k), blur: (1 - k) * 40, a: k, shadow: 'rgba(243,146,0,.5)', shadowBlur: 80 });
+  // le temps file : un arc qui se vide autour du 8
+  const reste = 1 - p(v, 51, 53.8);
+  g.save(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 14; g.lineCap = 'round'; g.globalAlpha = k; g.beginPath(); g.arc(CX, 660, 380, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * reste); g.stroke(); g.restore();
+  const k2 = eExpo(p(v, 50.85, 51.3));
+  txt(g, 'DÉCEMBRE', CX + (1 - k2) * 700, 1120, { size: 150, color: '#fff', smear: -(1 - k2) * 300, a: k2 });
+  T(g, 'approche…', 1250, 90, 'rgba(255,255,255,.9)', v, 51.24);
+  if (v > 52.08) carte(g, "N'attendez plus", C.jaune, 104, 1440, v - 52.08);
+  T(g, 'pour nous rejoindre !', 1560, 76, '#fff', v, 52.74);
+}, 'whip', .5);
+
+// 12 — Ne la gardez pas pour vous
+sceneV(53.9, 56.5, (g, v) => {
+  radial(g, '#0e4f86', C.nuit2, CX, 960, 1500);
+  bokeh(g, v, 1);
+  T(g, 'Et surtout,', 720, 110, C.jaune, v, 53.99);
+  T(g, 'ne gardez pas', 870, 96, '#fff', v, 54.78);
+  T(g, 'cette invitation', 980, 96, '#fff', v, 55.44);
+  T(g, 'pour vous.', 1090, 96, '#fff', v, 56.0);
+}, 'zoom', .7);
+// 13 — Partagez-la : une rose en appelle deux, puis quatre… le mouvement grandit
+const ESSAIM = (() => { const r = rng(77); return Array.from({ length: 48 }, (_, i) => ({ g: Math.floor(Math.log2(i + 1)), x: 90 + r() * 900, y: 330 + r() * 1300, rot: r() * 7, s: 60 + r() * 40, im: Math.floor(r() * 6), c: COULEURS[Math.floor(r() * 4)] })); })();
+sceneV(56.5, 61.1, (g, v) => {
+  radial(g, '#2a9be6', C.bleu, CX, 900, 1400);
+  rays(g, CX, 900, v, .05);
+  for (const e of ESSAIM) { const t0 = 57.6 + e.g * .55, k = eBack(p(v, t0, t0 + .45)); sprite(g, roseN(e.im, e.c), e.x, e.y, e.s * k, e.rot + v * .1, .9); }
+  const voile = g.createLinearGradient(0, 500, 0, 1500); voile.addColorStop(0, 'rgba(5,40,80,0)'); voile.addColorStop(.5, 'rgba(5,40,80,.65)'); voile.addColorStop(1, 'rgba(5,40,80,0)'); g.fillStyle = voile; g.fillRect(0, 500, W, 1000);
+  if (v > 56.6) carte(g, 'PARTAGEZ-LA', C.jaune, 118, 700, v - 56.6);
+  T(g, 'invitez vos proches', 880, 82, '#fff', v, 57.92);
+  T(g, 'et faites grandir', 1060, 82, '#fff', v, 58.9);
+  T(g, 'ce mouvement', 1170, 96, C.jaune, v, 59.8);
+  T(g, 'autour de vous.', 1280, 82, '#fff', v, 60.4);
+}, 'whip', .5);
+
+// 14 — Une rose de plus : la vraie photo du bouquet, lumineuse
+sceneV(61.1, 66.0, (g, v) => {
+  const im = IMG['photo-bouquet.jpg'];
+  g.fillStyle = '#efe4e1'; g.fillRect(0, 0, W, H);
+  if (im) { const z = 1 + (v - 61.1) * .01, s = .95 * z, w = im.width * s, h = im.height * s; g.drawImage(im, CX - w * .6, H - h + 60, w, h); }
+  const fondu = g.createLinearGradient(0, 600, 0, 950); fondu.addColorStop(0, '#efe4e1'); fondu.addColorStop(1, 'rgba(239,228,225,0)'); g.fillStyle = fondu; g.fillRect(0, 0, W, 950);
+  const o = 1 - p(v, 64.1, 64.35);
+  g.save(); g.globalAlpha = o;
+  T(g, 'Une rose de plus,', 360, 92, C.bleu, v, 61.2, { shadow: 'transparent' });
+  T(g, "c'est une prière", 490, 92, C.bleu, v, 62.68, { shadow: 'transparent' });
+  T(g, 'de plus.', 610, 120, C.jaune, v, 63.46, { shadow: 'transparent' });
+  g.restore();
+  T(g, "Un geste d'amour", 420, 92, C.bleu, v, 64.36, { shadow: 'transparent' });
+  T(g, 'de plus.', 550, 130, C.jaune, v, 65.22, { shadow: 'transparent' });
+  petals(g, v, .35);
+}, 'petales', .9);
+
+// 15 — L'appel
+const BAS = (() => { const r = rng(33); return Array.from({ length: 22 }, (_, i) => ({ x: (i + .5) / 22 * W + (r() - .5) * 30, y: 1790 + r() * 80, rot: r() * 7, s: 60 + r() * 30, d: r(), im: Math.floor(r() * 6), c: COULEURS[Math.floor(r() * 4)] })).sort((a, b) => a.y - b.y); })();
+sceneV(66.0, VF, (g, v) => {
+  radial(g, '#2a9be6', C.bleu, CX, 600, 1400);
+  rays(g, CX, 500, v, .05);
+  bokeh(g, v, 1);
+  petals(g, v, .8);
+  logo(g, CX, 500, 380, 99, v - 66.1, '#fff', .5);
+  T(g, 'Joignez votre rose', 860, 92, '#fff', v, 66.1);
+  T(g, 'aux nôtres !', 975, 110, C.jaune, v, 67.1);
+  T(g, 'Rendez-vous sur', 1150, 66, 'rgba(255,255,255,.9)', v, 67.94, { w: 800 });
+  const n = Math.floor(p(v, 68.6, 69.9) * CFG.site.length);
+  txt(g, CFG.site.slice(0, n), CX, 1250, { size: 74, color: '#fff', shadow: 'rgba(0,0,0,.25)', shadowBlur: 24 });
+  const b = eBack(p(v, 69.8, 70.3)), pulse = 1 + Math.sin(Math.max(0, v - 70.3) * 4) * .03;
+  g.save(); g.translate(CX, 1420); g.scale(b * pulse, b * pulse); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 40; g.shadowOffsetY = 12; pill(g, 0, 0, 560, 120, '#fff'); g.restore();
+  txt(g, 'JE PARTICIPE', CX, 1423, { size: 54, w: 900, ls: 5, color: C.bleu, a: p(v, 70, 70.3), sc: b * pulse });
+  for (const r of BAS) { const k = eBack(p(v, 66.3 + r.d * 3.5, 66.8 + r.d * 3.5)); sprite(g, roseN(r.im, r.c), r.x, r.y, r.s * k, r.rot + v * .02); }
+  const fade = p(v, VF - .6, VF - .1);
+  if (fade > 0) { g.fillStyle = `rgba(2,13,28,${fade})`; g.fillRect(0, 0, W, H); }
+}, 'petales', .9);
+</script>
+</body></html>

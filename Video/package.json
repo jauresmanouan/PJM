@@ -2,10 +2,11 @@
   "name": "pjm-video",
   "private": true,
   "scripts": {
-    "images": "node render.js video muet.mp4 30",
-    "son": "node audio.js son.wav",
+    "images": "node render.js video",
+    "son": "node audio.js",
     "mix": "node mixer.js",
-    "aligner": "python3 aligner.py voix/voix-off.mp3"
+    "aligner": "python3 aligner.py voix/voix-off.mp3",
+    "statut": "FILM=statut node audio.js && FILM=statut node render.js video && FILM=statut node mixer.js"
   },
   "dependencies": {
     "puppeteer-core": "23.11.1"

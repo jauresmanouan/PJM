@@ -37,3 +37,5 @@ Video/still-*.jpg
 Video/voix/test-*
 Video/voix/essais/
 .env.vite
+Video/statut/*.mp4
+Video/statut/*.wav

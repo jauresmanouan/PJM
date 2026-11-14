@@ -6,8 +6,11 @@ Vidéo motion design de 90 s (1080p, 30 i/s) produite entièrement par du code :
 |---|---|
 | `annee.json` | **Tout ce qui change chaque année** : année, chiffres, pays, objectif, photos |
 | `roses/` | Vraies roses détourées (6 formes × 4 couleurs), bouton, rose ouverte, photo du bouquet |
+| `commun.js` | Outils de dessin et de composition partagés par tous les films (texte animé, logo, roses, pétales, transitions) |
+| `config.js` | Charge `annee.json`, complété par `<film>/film.json` quand `FILM=<film>` |
 | `scene.html` | L'animation. Chaque image est une fonction du temps `seek(t)` dessinée sur un canvas |
 | `render.js` | Ouvre `scene.html` dans Chrome sans interface, capture toutes les images, encode `muet.mp4` |
+| `sons.js` | Sections musicales et bruitages du film d'inscription |
 | `audio.js` | Synthétise la musique (120 BPM, ré majeur) et les bruitages calés sur l'image → `son.wav` |
 | `voix/voix-off.mp3` | La voix off enregistrée sur ElevenLabs : **le film est construit sur elle** |
 | `aligner.py` | Horodate chaque mot de la voix avec Whisper → `voix/mots.json` |
@@ -42,3 +45,16 @@ ffmpeg -i muet.mp4 -i son.wav -c:v copy -c:a aac -b:a 256k -shortest PJM-2026-in
 - Le logo est lu directement dans `public/images/logoPJM3.svg` : un nouveau logo au même format s'anime tout seul.
 
 Les rendus (`*.mp4`, `*.wav`) ne sont pas versionnés : ils se régénèrent avec les commandes ci-dessus.
+
+## Le statut (vidéo verticale)
+
+Le dossier `statut/` contient un second film, vertical (1080 × 1920), pour les statuts : sa voix (`voix-off.mp3`), ses mots horodatés (`mots.json`), ses scènes (`scene.html`), ses bruitages (`sons.js`) et ses réglages (`film.json` : format, durée, nom du fichier final). Il utilise les mêmes outils (`commun.js`) et les mêmes chiffres (`annee.json`).
+
+```bash
+python3 aligner.py statut/voix-off.mp3   # mots horodatés → statut/mots.json
+FILM=statut node render.js still 5 30    # quelques images de contrôle
+npm run statut                            # son, images, mixage → PJM-2026-statut.mp4
+```
+
+Pour un nouveau film : copier `statut/`, changer `film.json`, la voix et les scènes, puis lancer les mêmes commandes avec `FILM=<dossier>`. En vertical, garder le texte entre y = 260 et 1660 : l'application de statuts affiche ses barres en haut et en bas.
+
