@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { INSCRIPTIONS_CLOSES, LIBELLE_CLOS } from "@/lib/utils";
 import { Button } from "./reusable-ui/button";
 import Context from "@/context/Context";
 
@@ -13,9 +14,10 @@ export default function CallToAction() {
       </p>
       <Button
         onClick={handleClicked}
-        className="font-Raleway w-48 md:w-60 transition duration-300 ease-in-out transform hover:scale-105"
+        disabled={INSCRIPTIONS_CLOSES}
+        className="font-Raleway w-48 md:w-60 transition duration-300 ease-in-out transform hover:scale-105 disabled:bg-gray-400"
       >
-        Participer
+        {INSCRIPTIONS_CLOSES ? LIBELLE_CLOS : "Participer"}
       </Button>
     </section>
   );

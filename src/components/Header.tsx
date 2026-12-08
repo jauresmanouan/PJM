@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from "react";
+import { INSCRIPTIONS_CLOSES, LIBELLE_CLOS } from "@/lib/utils";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Context from "@/context/Context";
@@ -106,13 +107,14 @@ export default function Header() {
 
             <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 text-sm">
               <button
+                disabled={INSCRIPTIONS_CLOSES}
                 onClick={() => {
                   setIsOpen(false);
                   handleClicked();
                 }}
-                className="bg-jaune text-white font-bold rounded-lg w-48 md:w-60 py-3 hover:bg-white hover:text-bleu transition-colors duration-200"
+                className="bg-jaune text-white font-bold rounded-lg w-48 md:w-60 py-3 hover:bg-white hover:text-bleu transition-colors duration-200 disabled:bg-gray-400 disabled:text-white disabled:cursor-not-allowed"
               >
-                Offrir mes roses
+                {INSCRIPTIONS_CLOSES ? LIBELLE_CLOS : "Offrir mes roses"}
               </button>
               <p className="text-white/80">contact@pourlajoiedemarie.com</p>
             </div>

@@ -68,7 +68,8 @@ async function register(request: Request) {
   let saved: Recipient | undefined;
   try {
     edition = await currentEdition();
-    if (!edition) return Response.json({ error: "Les inscriptions sont closes." }, { status: 409 });
+    // Closes à partir du surlendemain du jour J (10 décembre pour 2026), 00 h UTC.
+    if (!edition || Date.now() >= Date.parse(edition.event_date) + 2 * 86_400_000) return Response.json({ error: "Les inscriptions sont closes." }, { status: 409 });
 
     const response = await supabaseRequest("participations?on_conflict=edition_year%2Cemail&select=email,firstname,name,quantity,unsubscribe_token", {
       method: "POST",

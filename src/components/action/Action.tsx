@@ -1,4 +1,5 @@
 import { Button } from "@/components/reusable-ui/button";
+import { INSCRIPTIONS_CLOSES, LIBELLE_CLOS } from "@/lib/utils";
 import { useContext } from "react";
 import context from "@/context/Context";
 import logoPJM3 from "../../../public/images/logoPJM3.svg";
@@ -39,9 +40,10 @@ export default function Action({
       </div>
       <Button
         onClick={handleClicked}
-        className="font-Raleway w-48 md:w-60 transition duration-300 ease-in-out transform hover:scale-105"
+        disabled={INSCRIPTIONS_CLOSES}
+        className="font-Raleway w-48 md:w-60 transition duration-300 ease-in-out transform hover:scale-105 disabled:bg-gray-400"
       >
-        Participer
+        {INSCRIPTIONS_CLOSES ? LIBELLE_CLOS : "Participer"}
       </Button>
     </div>
   );

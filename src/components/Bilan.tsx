@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from "react";
+import { INSCRIPTIONS_CLOSES, LIBELLE_CLOS } from "@/lib/utils";
 import { AnimatedNumber } from "./ui/skiper-ui/AnimatedNumber";
 import { getUser, type StatsEnDirect } from "../api/users";
 import Context from "@/context/Context";
@@ -204,8 +205,8 @@ export default function Bilan() {
                   : "Les premières roses de 2026 arrivent : soyez le premier à participer."}
               </p>
               {live !== null && (
-                <Button onClick={handleClicked} className="h-11 w-48 active:scale-[0.97] transition-transform duration-150">
-                  Participer
+                <Button onClick={handleClicked} disabled={INSCRIPTIONS_CLOSES} className="h-11 w-48 active:scale-[0.97] transition-transform duration-150 disabled:bg-gray-400">
+                  {INSCRIPTIONS_CLOSES ? LIBELLE_CLOS : "Participer"}
                 </Button>
               )}
             </div>
